@@ -25,7 +25,7 @@ export function RedeemWithCodeForm() {
         label="Gift code"
         htmlFor="code"
         error={state.fieldErrors?.code}
-        hint="Twelve letters and numbers, from the person who gave you the gift."
+        hint="Twelve letters and numbers."
       >
         <Input
           id="code"

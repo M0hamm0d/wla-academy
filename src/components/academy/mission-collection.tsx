@@ -46,12 +46,7 @@ const STATUS_ACTION: Record<MissionStatus, string> = {
   complete: "View Mission",
 };
 
-type Tab = "all" | MissionStatus;
-
-const AGE_BANDS = [
-  { id: "7-11", label: "Ages 7–11", min: 7, max: 11 },
-  { id: "11-15", label: "Ages 11–15", min: 11, max: 15 },
-] as const;
+type StatusFilter = "all" | MissionStatus;
 
 function StatusPill({ status }: { status: MissionStatus }) {
   return (
@@ -156,22 +151,10 @@ function MissionCard({ item }: { item: CollectionItem }) {
 }
 
 export function MissionCollection({ items }: { items: CollectionItem[] }) {
-  const [tab, setTab] = useState<Tab>("all");
+  const [status, setStatus] = useState<StatusFilter>("all");
   const [lab, setLab] = useState<string>("all");
-  const [age, setAge] = useState<string>("all");
   const [query, setQuery] = useState("");
   const searchId = useId();
-
-  const counts = useMemo(() => {
-    const c: Record<Tab, number> = {
-      all: items.length,
-      not_started: 0,
-      in_progress: 0,
-      complete: 0,
-    };
-    for (const i of items) c[i.status] += 1;
-    return c;
-  }, [items]);
 
   const labs = useMemo(() => {
     const seen = new Map<string, string>();
@@ -182,26 +165,14 @@ export function MissionCollection({ items }: { items: CollectionItem[] }) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((i) => {
-      if (tab !== "all" && i.status !== tab) return false;
+      if (status !== "all" && i.status !== status) return false;
       if (lab !== "all" && i.lab !== lab) return false;
-      if (age !== "all") {
-        const band = AGE_BANDS.find((b) => b.id === age);
-        // Overlap, not containment: a 7–15 mission belongs in both bands.
-        if (band && (i.maxAge < band.min || i.minAge > band.max)) return false;
-      }
-      if (q && !(`${i.title} ${i.labLabel}`.toLowerCase().includes(q))) return false;
+      if (q && !i.title.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [items, tab, lab, age, query]);
+  }, [items, status, lab, query]);
 
-  const TABS: { id: Tab; label: string }[] = [
-    { id: "all", label: "All" },
-    { id: "not_started", label: "Not started" },
-    { id: "in_progress", label: "In progress" },
-    { id: "complete", label: "Complete" },
-  ];
-
-  const showFilters = items.length > 3;
+  const hasActiveFilters = query.length > 0 || lab !== "all" || status !== "all";
 
   return (
     <section className="mt-[var(--space-xl)]">
@@ -210,38 +181,7 @@ export function MissionCollection({ items }: { items: CollectionItem[] }) {
         <span className="text-[var(--color-text-muted)]">({items.length})</span>
       </h2>
 
-      {/* ------------------------------------------------------------ tabs */}
-      <div
-        role="tablist"
-        aria-label="Filter missions by status"
-        className="mt-[var(--space-m)] flex flex-wrap gap-[var(--space-xs)]"
-      >
-        {TABS.map((t) => {
-          const selected = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                "inline-flex min-h-[var(--target-min)] items-center rounded-[var(--radius-button)]",
-                "border px-[var(--space-m)] text-[length:var(--text-label)]",
-                "transition-colors duration-[var(--duration-fast)]",
-                selected
-                  ? "border-transparent bg-[var(--color-surface-sage)] font-medium text-[color:var(--color-text)]"
-                  : "border-[var(--color-border)] text-[color:var(--color-text-muted)] hover:border-[var(--color-border-strong)] hover:text-[color:var(--color-text)]",
-              )}
-            >
-              {t.label} ({counts[t.id]})
-            </button>
-          );
-        })}
-      </div>
-
-      {/* --------------------------------------------------------- filters */}
-      {showFilters && (
+      {items.length > 0 && (
         <div className="mt-[var(--space-m)] flex flex-wrap items-end gap-[var(--space-m)]">
           <div className="flex min-w-[220px] flex-1 flex-col gap-[6px]">
             <label htmlFor={searchId} className="text-[length:var(--text-small)] text-[var(--color-text-muted)]">
@@ -262,21 +202,45 @@ export function MissionCollection({ items }: { items: CollectionItem[] }) {
           </div>
 
           <Select label="Lab" value={lab} onChange={setLab}
-            options={[{ value: "all", label: "All labs" },
+            options={[{ value: "all", label: "All Labs" },
               ...labs.map(([v, l]) => ({ value: v, label: l }))]} />
 
-          <Select label="Age" value={age} onChange={setAge}
-            options={[{ value: "all", label: "All ages" },
-              ...AGE_BANDS.map((b) => ({ value: b.id, label: b.label }))]} />
+          <Select label="Status" value={status} onChange={(value) => {
+            if (
+              value === "all" ||
+              value === "not_started" ||
+              value === "in_progress" ||
+              value === "complete"
+            ) {
+              setStatus(value);
+            }
+          }}
+            options={[
+              { value: "all", label: "All Statuses" },
+              ...Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })),
+            ]} />
         </div>
       )}
 
-      {/* ----------------------------------------------------------- grid */}
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setLab("all");
+            setStatus("all");
+          }}
+          className="mt-[var(--space-s)] min-h-[var(--target-min)] text-[length:var(--text-label)] underline decoration-[var(--color-border-strong)] underline-offset-4 hover:decoration-[var(--color-primary)]"
+        >
+          Clear filters
+        </button>
+      )}
+
       {filtered.length === 0 ? (
         <p className="mt-[var(--space-xl)] wla-measure text-[var(--color-text-muted)]">
           {items.length === 0
             ? "You don't have any missions yet."
-            : "No missions match those filters."}
+            : "No missions match your search or filters."}
         </p>
       ) : (
         <ul

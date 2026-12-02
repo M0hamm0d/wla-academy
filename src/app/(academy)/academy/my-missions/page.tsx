@@ -146,7 +146,7 @@ export default async function MyMissionsPage({
 
         {continuing.length > 0 && <ContinueSection items={continuing} />}
 
-        <MissionCollection items={items} />
+        <MissionCollection key={actor.childId} items={items} />
 
         {/*
           Mission Board — Architecture §16 as amended by the Enhancement Plan
