@@ -31,8 +31,6 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # environment variables and secrets
-.env
-.env.*
 !.env.example
 
 # vercel
