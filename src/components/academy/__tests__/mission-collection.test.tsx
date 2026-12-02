@@ -51,18 +51,22 @@ describe("My Missions collection", () => {
     expect(cards()).toHaveLength(0);
   });
 
-  it("hides the filters when there is nothing to filter", () => {
+  it("shows all three controls for a child's mission collection", () => {
     render(<MissionCollection items={make(1, ["in_progress"])} />);
-    // One mission needs no search box — that would be noise, not help.
-    expect(screen.queryByLabelText("Search")).toBeNull();
+    expect(screen.getByLabelText("Search")).toBeDefined();
+    expect(screen.getByLabelText("Lab")).toBeDefined();
+    expect(screen.getByLabelText("Status")).toBeDefined();
+    expect(screen.getByRole("option", { name: "All Labs" })).toBeDefined();
+    expect(screen.getByRole("option", { name: "All Statuses" })).toBeDefined();
     expect(cards()).toHaveLength(1);
   });
 
-  it("shows the filters once the collection is worth filtering", () => {
+  it("offers each of the three statuses", () => {
     render(<MissionCollection items={make(20, ["not_started", "in_progress", "complete"])} />);
-    expect(screen.getByLabelText("Search")).toBeDefined();
-    expect(screen.getByLabelText("Lab")).toBeDefined();
-    expect(screen.getByLabelText("Age")).toBeDefined();
+    const status = screen.getByLabelText("Status");
+    for (const label of ["Not started", "In progress", "Complete"]) {
+      expect(within(status).getByRole("option", { name: label })).toBeDefined();
+    }
   });
 
   it("renders every mission at 20, with the count in the heading", () => {
@@ -72,23 +76,15 @@ describe("My Missions collection", () => {
       .toContain("20");
   });
 
-  it("the status tabs carry their own counts and actually filter", () => {
+  it("the status filter actually filters", () => {
     const items = make(20, ["not_started", "in_progress", "complete"]);
     render(<MissionCollection items={items} />);
 
-    const expected = {
-      not_started: items.filter((i) => i.status === "not_started").length,
-      in_progress: items.filter((i) => i.status === "in_progress").length,
-      complete: items.filter((i) => i.status === "complete").length,
-    };
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "complete" } });
+    const expected = items.filter((i) => i.status === "complete").length;
+    expect(cards()).toHaveLength(expected);
 
-    fireEvent.click(screen.getByRole("tab", { name: new RegExp(`Complete \\(${expected.complete}\\)`) }));
-    expect(cards()).toHaveLength(expected.complete);
-
-    fireEvent.click(screen.getByRole("tab", { name: new RegExp(`In progress \\(${expected.in_progress}\\)`) }));
-    expect(cards()).toHaveLength(expected.in_progress);
-
-    fireEvent.click(screen.getByRole("tab", { name: /^All/ }));
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "all" } });
     expect(cards()).toHaveLength(20);
   });
 
@@ -122,13 +118,16 @@ describe("My Missions collection", () => {
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Mission 1" } });
     // "Mission 1", "Mission 10".."Mission 19" — 11 of them.
     expect(cards()).toHaveLength(11);
+
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Decision Lab" } });
+    expect(cards()).toHaveLength(0);
   });
 
   it("search that matches nothing says so, and does not look like an empty account", () => {
     render(<MissionCollection items={make(20, ["not_started"])} />);
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "zzzzz" } });
     expect(cards()).toHaveLength(0);
-    expect(screen.getByText(/No missions match those filters/i)).toBeDefined();
+    expect(screen.getByText("No missions match your search or filters.")).toBeDefined();
     expect(screen.queryByText(/don't have any missions yet/i)).toBeNull();
   });
 
@@ -140,30 +139,31 @@ describe("My Missions collection", () => {
     expect(cards()).toHaveLength(expected);
   });
 
-  it("the age filter overlaps rather than contains", () => {
-    /*
-     * A 7–15 mission belongs in BOTH bands. Containment would hide it from
-     * both, which is the bug this asserts against.
-     */
-    const wide: CollectionItem[] = [{
-      slug: "wide", title: "Wide", lab: "curiosity", labLabel: "Curiosity Lab",
-      minAge: 7, maxAge: 15, coverImage: null, status: "not_started",
-      lastActivityAt: null,
-    }];
-    render(<MissionCollection items={[...make(6, ["not_started"]), ...wide]} />);
-    fireEvent.change(screen.getByLabelText("Age"), { target: { value: "7-11" } });
-    expect(screen.queryByText("Wide")).not.toBeNull();
-    fireEvent.change(screen.getByLabelText("Age"), { target: { value: "11-15" } });
-    expect(screen.queryByText("Wide")).not.toBeNull();
-  });
-
-  it("filters combine rather than replace each other", () => {
+  it("search, Lab and status filters combine", () => {
     const items = make(20, ["not_started", "in_progress", "complete"]);
     render(<MissionCollection items={items} />);
     fireEvent.change(screen.getByLabelText("Lab"), { target: { value: "decision" } });
-    fireEvent.click(screen.getByRole("tab", { name: /^Complete/ }));
-    const expected = items.filter((i) => i.lab === "decision" && i.status === "complete").length;
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "complete" } });
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Mission 1" } });
+    const expected = items.filter((i) =>
+      i.lab === "decision" && i.status === "complete" && i.title.includes("Mission 1"),
+    ).length;
     expect(cards()).toHaveLength(expected);
+  });
+
+  it("clears search, Lab and status together", () => {
+    render(<MissionCollection items={make(20, ["not_started", "in_progress", "complete"])} />);
+    fireEvent.change(screen.getByLabelText("Lab"), { target: { value: "decision" } });
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "complete" } });
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Mission 1" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+
+    expect((screen.getByLabelText("Search") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Lab") as HTMLSelectElement).value).toBe("all");
+    expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("all");
+    expect(cards()).toHaveLength(20);
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull();
   });
 
   it("every card states its status in words, never colour alone", () => {
