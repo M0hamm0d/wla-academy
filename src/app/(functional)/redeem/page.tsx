@@ -38,8 +38,8 @@ export default async function RedeemPage() {
           <>
             <h1 className="text-[length:var(--text-h1)]">Redeem a gift.</h1>
             <p className="wla-measure mt-[var(--space-m)] text-[var(--color-text-muted)]">
-              Enter the gift code you were given. Then you&rsquo;ll sign in or create an account, and
-              choose the child the mission is for.
+              Enter the gift code you were given. Then sign in or create an account, and
+              choose or add the child the mission is for.
             </p>
             <div className="mt-[var(--space-xl)]">
               <RedeemWithCodeForm />
