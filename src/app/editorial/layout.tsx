@@ -34,7 +34,7 @@ export default async function EditorialLayout({ children }: { children: React.Re
   const nav: NavItem[] = [
     { href: "/editorial", label: "Articles", icon: <IconJournal />, prefix: false },
     ...(caps.isEditor ? [
-      { href: "/editorial/import", label: "Import from Medium", icon: <IconImport />, prefix: true },
+      // { href: "/editorial/import", label: "Import from Medium", icon: <IconImport />, prefix: true },
       { href: "/editorial/categories", label: "Categories", icon: <IconTag /> },
     ] : []),
     ...(caps.isAdmin ? [
