@@ -56,16 +56,20 @@ export default async function MissionBoardPage({
     <AcademyShell>
       <main className="wla-container-narrow py-[var(--space-2xl)]">
         <h1 className="mt-[var(--space-m)] text-[length:var(--text-h1)]">Mission Board</h1>
-        <p className="mt-[var(--space-s)] wla-measure text-[var(--color-text-muted)]">
+        {/* <p className="mt-[var(--space-s)] wla-measure text-[var(--color-text-muted)]">
           Different ways other explorers approached missions you have finished. Shared with a parent&rsquo;s
           permission, with names and details taken out, and chosen by WLA.
-        </p>
+        </p> */}
 
         {actor.kind === "parent_needs_child" || actor.kind === "parent_no_children" ? (
-          <p className="mt-[var(--space-xl)] wla-measure">Choose a child first — the Board shows missions they have finished.</p>
+          <p className="mt-[var(--space-l)] wla-measure text-[var(--color-text-muted)]">
+            {/* Choose a child first — the Board shows missions they have finished. */}
+            The Mission Board is a shared space for selected, anonymised examples of how children approach WLA missions.
+            </p>
         ) : items.length === 0 ? (
-          <p className="mt-[var(--space-xl)] wla-measure">
-            When you finish a mission, you&rsquo;ll be able to see how others approached it here.
+          <p className="mt-[var(--space-l)] wla-measure text-[var(--color-text-muted)]">
+            The Mission Board is a shared space for selected, anonymised examples of how children approach WLA missions.
+            {/* When you finish a mission, you&rsquo;ll be able to see how others approached it here. */}
           </p>
         ) : (
           <>

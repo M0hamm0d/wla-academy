@@ -167,6 +167,25 @@ export default async function AccountPage() {
         </section>
       )}
 
+      <section
+        aria-labelledby="privacy-permissions"
+        className="mt-[var(--space-2xl)] border-t border-[var(--color-border)] pt-[var(--space-l)]"
+      >
+        <h2 id="privacy-permissions" className="text-[length:var(--text-h3)]">
+          Mission Board Sharing
+        </h2>
+        <p className="mt-[var(--space-xs)] wla-measure text-[var(--color-text-muted)]">
+          Review requests to share your child's work on the Mission Board. 
+        </p>
+        {board.length > 0 ? (
+          <BoardPermissions rows={board} nested />
+        ) : (
+          <p className="wla-measure mt-[var(--space-m)] text-[length:var(--text-small)] text-[var(--color-text-muted)]">
+            <b>No requests to review.</b>
+          </p>
+        )}
+      </section>
+
       {/* Keeping saved work, and closing the account (D-148). */}
       <section
         aria-labelledby="account-data"
