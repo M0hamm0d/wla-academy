@@ -177,8 +177,8 @@ export function MissionCollection({ items }: { items: CollectionItem[] }) {
   return (
     <section className="mt-[var(--space-xl)]">
       <h2 className="text-[length:var(--text-h1)]">
-        Your Missions{" "}
-        <span className="text-[var(--color-text-muted)]">({items.length})</span>
+        My Missions{" "}
+        {/* <span className="text-[var(--color-text-muted)]">({items.length})</span> */}
       </h2>
 
       {items.length > 0 && (

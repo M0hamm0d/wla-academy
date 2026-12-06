@@ -142,7 +142,7 @@ export default async function MyMissionsPage({
           </div>
         )}
 
-        <PageTitle name={name} />
+        {/* <PageTitle name={name} /> */}
 
         {continuing.length > 0 && <ContinueSection items={continuing} />}
 
