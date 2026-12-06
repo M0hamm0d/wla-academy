@@ -67,7 +67,7 @@ export default async function MyMissionsPage({
     return (
       <AcademyShell>
         <Frame>
-          <PageTitle name={null} />
+          {/* <PageTitle name={null} /> */}
           <EmptyState
             title="No child profiles yet"
             body="Add a child profile to start collecting missions."

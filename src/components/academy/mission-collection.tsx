@@ -175,7 +175,7 @@ export function MissionCollection({ items }: { items: CollectionItem[] }) {
   const hasActiveFilters = query.length > 0 || lab !== "all" || status !== "all";
 
   return (
-    <section className="mt-[var(--space-xl)]">
+    <section className="">
       <h2 className="text-[length:var(--text-h1)]">
         My Missions{" "}
         {/* <span className="text-[var(--color-text-muted)]">({items.length})</span> */}
