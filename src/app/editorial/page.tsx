@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AdminPage, DataTable, Td } from "@/components/admin/admin-page";
 import { FormNotice } from "@/components/ui/field";
 import { NewArticleButton } from "@/components/journal/studio/forms";
+import { ArticleListActions } from "@/components/journal/studio/article-list-actions";
 import { PublishNoticeToast } from "@/components/journal/studio/publish-notice";
 import { getSchedulerStatus, listStudioArticles } from "@/features/journal/queries";
 import { publishNotice } from "@/features/journal/publish-notice";
@@ -74,7 +75,14 @@ export default async function EditorialHome({ searchParams }: { searchParams: Pr
           <p className="mt-[var(--space-l)] text-[var(--color-text-muted)]">{all.length === 0 ? "No articles yet." : "No articles in this state."}</p>
         ) : (
           <div className="mt-[var(--space-l)]">
-            <DataTable columns={["Article", "Status", "Last changed"]} caption="Journal articles">
+            <DataTable
+              columns={
+                caps.isEditor
+                  ? ["Article", "Status", "Last changed", "Actions"]
+                  : ["Article", "Status", "Last changed"]
+              }
+              caption="Journal articles"
+            >
               {rows.map((r) => (
                 <tr key={r.article.id}>
                   <Td>
@@ -85,6 +93,16 @@ export default async function EditorialHome({ searchParams }: { searchParams: Pr
                   </Td>
                   <Td>{words.get(r.article.id)}</Td>
                   <Td>{new Date(r.article.updated_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</Td>
+                  {caps.isEditor && (
+                    <Td>
+                      <ArticleListActions
+                        articleId={r.article.id}
+                        title={r.working?.title || r.live?.title || "Untitled draft"}
+                        archived={Boolean(r.article.archived_at)}
+                        everPublished={Boolean(r.article.first_published_at)}
+                      />
+                    </Td>
+                  )}
                 </tr>
               ))}
             </DataTable>

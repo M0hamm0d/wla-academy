@@ -192,7 +192,7 @@ export function CategoryForm({ category }: { category?: { id: string; name: stri
     if (state.ok && !category) ref.current?.reset();
   }, [state, category]);
   return (
-    <form ref={ref} action={dispatch} className="grid gap-[var(--space-m)] md:grid-cols-2">
+    <form ref={ref} action={dispatch} className="grid gap-[var(--space-m)] md:grid-cols-2 align-bottom">
       {category && <input type="hidden" name="id" value={category.id} />}
       <Field label="Name" htmlFor={`${uid}-n`} error={state.fieldErrors?.name}>
         <Input id={`${uid}-n`} name="name" defaultValue={category?.name} maxLength={80} required />
@@ -220,9 +220,10 @@ export function DeleteCategoryButton({ id, name }: { id: string; name: string })
     <ActionButton
       action={deleteCategoryAction}
       fields={{ id }}
-      label={`Remove ${name}`}
+      label="Delete"
+      ariaLabel={`Delete category ${name}`}
       variant="text"
-      confirm={{ title: `Remove “${name}”?`, body: <p>Only possible when no article version uses it.</p>, confirmLabel: "Remove", destructive: true }}
+      confirm={{ title: `Delete “${name}”?`, body: <p>Only possible when no article version uses it.</p>, confirmLabel: "Delete", destructive: true }}
     />
   );
 }

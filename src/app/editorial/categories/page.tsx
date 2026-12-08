@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 
-import { AdminPage } from "@/components/admin/admin-page";
-import { CategoryForm, DeleteCategoryButton } from "@/components/journal/studio/forms";
+import { AdminPage, DataTable } from "@/components/admin/admin-page";
+import { CategoryForm } from "@/components/journal/studio/forms";
+import { CategoryRow } from "@/components/journal/studio/category-row";
 import { getCategories } from "@/features/journal/queries";
 import { requireJournalStaff } from "@/lib/permissions/journal";
 
@@ -21,15 +22,18 @@ export default async function CategoriesPage() {
       <section aria-labelledby="existing" className="mt-[var(--space-2xl)]">
         <h2 id="existing" className="text-[length:var(--text-h2)]">Categories</h2>
         {categories.length === 0 && <p className="mt-[var(--space-s)] text-[var(--color-text-muted)]">None yet.</p>}
-        <ul className="mt-[var(--space-m)] flex max-w-[48rem] flex-col gap-[var(--space-xl)]">
-          {categories.map((c) => (
-            <li key={c.id} className="border-t border-[var(--color-border)] pt-[var(--space-m)]">
-              <h3 className="text-[length:var(--text-h3)]">{c.name}</h3>
-              <div className="mt-[var(--space-s)]"><CategoryForm category={c} /></div>
-              <div className="mt-[var(--space-s)]"><DeleteCategoryButton id={c.id} name={c.name} /></div>
-            </li>
-          ))}
-        </ul>
+        {categories.length > 0 && (
+          <div className="mt-[var(--space-m)]">
+            <DataTable
+              columns={["Category", "URL slug", "Description", "Order", "Actions"]}
+              caption="Journal categories"
+            >
+              {categories.map((category) => (
+                <CategoryRow key={category.id} category={category} />
+              ))}
+            </DataTable>
+          </div>
+        )}
       </section>
     </AdminPage>
   );

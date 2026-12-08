@@ -20,6 +20,7 @@ export function ActionButton({
   action,
   fields,
   label,
+  ariaLabel,
   pendingLabel,
   variant = "secondary",
   confirm,
@@ -28,6 +29,7 @@ export function ActionButton({
   action: Action;
   fields: Record<string, string | number>;
   label: string;
+  ariaLabel?: string;
   pendingLabel?: string;
   variant?: "primary" | "secondary" | "text";
   confirm?: { title: string; body: ReactNode; confirmLabel: string; destructive?: boolean };
@@ -50,6 +52,7 @@ export function ActionButton({
           variant={variant}
           isLoading={pending}
           loadingLabel={pendingLabel ?? "Working…"}
+          aria-label={ariaLabel}
           onClick={confirm ? () => setAsking(true) : undefined}
         >
           {label}

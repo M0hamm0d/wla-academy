@@ -20,6 +20,8 @@ const actions = vi.hoisted(() => {
     addCommentAction: vi.fn(ok),
     resolveCommentAction: vi.fn(ok),
     setMemberAction: vi.fn(ok),
+    saveCategoryAction: vi.fn(ok),
+    deleteCategoryAction: vi.fn(ok),
     registerUploadAction: vi.fn(ok),
     createPreviewLinkAction: vi.fn(async () => ({ ok: true, previewUrl: "http://app.test/journal-preview/abc", notice: "Preview link created." })),
     revokePreviewLinkAction: vi.fn(ok),
@@ -52,6 +54,8 @@ beforeEach(() => {
 
 import { UnsavedChangesProvider } from "@/components/admin/unsaved-changes";
 import { ArticleStudio, type StudioProps } from "../studio/article-studio";
+import { ArticleListActions } from "../studio/article-list-actions";
+import { CategoryRow } from "../studio/category-row";
 
 /*
  * The studio, rendered. These test what each person is OFFERED and what is
@@ -98,6 +102,58 @@ describe("one place for every publishing action", () => {
     expect(within(bar).getByRole("button", { name: "Publish" })).toBeInTheDocument();
     expect(screen.getByText("Draft")).toBeInTheDocument();
     expect(screen.getByText("Saved")).toBeInTheDocument();
+  });
+
+  describe("article list actions", () => {
+    it("requires confirmation before archiving or deleting, and keeps published articles out of draft deletion", async () => {
+      render(
+        <ArticleListActions
+          articleId="a1"
+          title="First light"
+          archived={false}
+          everPublished={false}
+        />,
+      );
+      const archive = screen.getByRole("button", { name: "Archive First light" });
+      const remove = screen.getByRole("button", { name: "Delete draft First light" });
+
+      fireEvent.click(archive);
+      expect(screen.getByRole("alertdialog", { name: "Archive this article?" })).toBeInTheDocument();
+      expect(actions.archiveAction).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(actions.archiveAction).not.toHaveBeenCalled();
+      fireEvent.click(archive);
+      await act(async () => {
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Archive" }));
+      });
+      await waitFor(() => expect(actions.archiveAction).toHaveBeenCalled());
+
+      fireEvent.click(remove);
+      expect(screen.getByRole("alertdialog", { name: "Delete this draft for good?" })).toBeInTheDocument();
+      expect(actions.deleteArticleAction).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+      });
+      await waitFor(() => expect(actions.deleteArticleAction).toHaveBeenCalled());
+      cleanup();
+
+      render(<ArticleListActions articleId="a1" title="First light" archived={false} everPublished />);
+      expect(screen.queryByRole("button", { name: "Delete draft First light" })).toBeNull();
+    });
+
+    it("offers restore instead of archive or deletion for an archived article", () => {
+      render(
+        <ArticleListActions
+          articleId="a1"
+          title="First light"
+          archived
+          everPublished={false}
+        />,
+      );
+      expect(screen.getByRole("button", { name: "Restore First light from the archive" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Archive First light" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Delete draft First light" })).toBeNull();
+    });
   });
 
   it("there is no editorial approval anywhere (D-130): nothing to request, assign or approve", () => {
@@ -698,5 +754,38 @@ describe("Save draft stays separate", () => {
     await saveDraft();
     expect(screen.getByLabelText("Title")).toHaveValue("Mine");
     expect(screen.getByText("Unsaved changes")).toBeInTheDocument();
+  });
+});
+
+describe("category table row", () => {
+  it("shows category details and opens the existing editor and delete confirmation", () => {
+    render(
+      <table>
+        <tbody>
+          <CategoryRow
+            category={{
+              id: "category-1",
+              name: "Essays",
+              slug: "essays",
+              description: "Long-form writing",
+              sort_order: 2,
+              created_at: "2026-01-01T00:00:00Z",
+            }}
+          />
+        </tbody>
+      </table>,
+    );
+
+    expect(screen.getByText("Essays")).toBeInTheDocument();
+    expect(screen.getByText("essays")).toBeInTheDocument();
+    expect(screen.getByText("Long-form writing")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit Essays" }));
+    expect(screen.getByLabelText("Name")).toHaveValue("Essays");
+    expect(screen.getByRole("button", { name: "Cancel editing Essays" })).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete category Essays" }));
+    expect(screen.getByRole("alertdialog", { name: "Delete “Essays”?" })).toBeInTheDocument();
   });
 });

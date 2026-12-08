@@ -67,7 +67,7 @@ export default async function MyMissionsPage({
     return (
       <AcademyShell>
         <Frame>
-          {/* <PageTitle name={null} /> */}
+          <PageTitle name={null} />
           <EmptyState
             title="No child profiles yet"
             body="Add a child profile to start collecting missions."
@@ -180,12 +180,12 @@ function Frame({ children }: { children: React.ReactNode }) {
 function PageTitle({ name }: { name: string | null }) {
   return (
     <div>
-      <h1 className="text-[length:var(--text-display)] leading-[var(--leading-display)]">
+      <h1 className="text-[length:var(--text-h1)] leading-[var(--leading-display)] ">
         {name ? `Hi ${name},` : "My Missions"}
       </h1>
-      <p className="mt-[var(--space-s)] wla-measure text-[var(--color-text-muted)]">
+      {/* <p className="mt-[var(--space-s)] wla-measure text-[var(--color-text-muted)]">
         Here are your missions.
-      </p>
+      </p> */}
     </div>
   );
 }
