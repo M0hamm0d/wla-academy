@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ChildLoginForm } from "@/components/child/child-login-form";
 import { getChildSession } from "@/lib/child-session";
+import { DEFAULT_NEXT } from "@/lib/safe-next";
 
 export const metadata = { title: "Enter the Academy" };
 
@@ -36,7 +37,7 @@ export default async function ChildLoginPage() {
         <p className="mt-[var(--space-l)] text-[length:var(--text-small)] text-[var(--color-text-muted)]">
           Parent or guardian?{" "}
           <Link
-            href="/login"
+            href={`/login?next=${encodeURIComponent(DEFAULT_NEXT)}`}
             className="inline-flex min-h-[var(--target-min)] items-center text-[var(--color-text-action)] underline decoration-[var(--color-border-strong)] underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
           >
             Sign in

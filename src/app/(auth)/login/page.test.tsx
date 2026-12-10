@@ -1,10 +1,21 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { redirect } from "next/navigation";
 import LoginPage from "./page";
+
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((destination: string) => {
+    throw new Error(`NEXT_REDIRECT:${destination}`);
+  }),
+}));
 
 vi.mock("@/features/auth/actions", () => ({
   signInAction: vi.fn(),
 }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 async function renderLoginPage(next: string) {
   const page = await LoginPage({
@@ -14,6 +25,28 @@ async function renderLoginPage(next: string) {
 }
 
 describe("My Missions sign-in options", () => {
+  it("redirects a bare login URL to the default destination", async () => {
+    await expect(
+      LoginPage({ searchParams: Promise.resolve({}) }),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith(
+      "/login?next=%2Facademy%2Fmy-missions",
+    );
+  });
+
+  it("preserves link errors when restoring the default destination", async () => {
+    await expect(
+      LoginPage({
+        searchParams: Promise.resolve({ error: "link_invalid" }),
+      }),
+    ).rejects.toThrow("NEXT_REDIRECT");
+
+    expect(redirect).toHaveBeenCalledWith(
+      "/login?next=%2Facademy%2Fmy-missions&error=link_invalid",
+    );
+  });
+
   it("shows child access and mission exploration links", async () => {
     await renderLoginPage("/academy/my-missions");
 

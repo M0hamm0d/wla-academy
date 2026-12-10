@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { logWarn } from "@/lib/observability/logger";
 import { clearActiveChild } from "@/features/children/active-child";
-import { safeNext, safeNextOrNull } from "@/lib/safe-next";
+import { DEFAULT_NEXT, safeNext, safeNextOrNull } from "@/lib/safe-next";
 import {
   fieldErrorsFrom,
   newPasswordSchema,
@@ -146,7 +146,7 @@ export async function signOutAction() {
   // the next session on a shared device.
   await clearActiveChild();
   revalidatePath("/", "layout");
-  redirect("/login");
+  redirect(`/login?next=${encodeURIComponent(DEFAULT_NEXT)}`);
 }
 
 export async function requestPasswordResetAction(

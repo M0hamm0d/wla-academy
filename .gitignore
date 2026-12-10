@@ -20,6 +20,9 @@
 # production
 /build
 
+# environment variables and secrets
+!.env.example
+
 # misc
 .DS_Store
 *.pem
