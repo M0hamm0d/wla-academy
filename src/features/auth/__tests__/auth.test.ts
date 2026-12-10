@@ -104,6 +104,9 @@ describe("auth security properties", () => {
       actions.indexOf("export async function signOutAction"),
     );
     expect(signOut).toContain("clearActiveChild()");
+    expect(signOut).toContain(
+      "redirect(`/login?next=${encodeURIComponent(DEFAULT_NEXT)}`)",
+    );
   });
 
   it("never takes parent_id from the form", () => {

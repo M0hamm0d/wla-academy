@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { ButtonLink } from "@/components/ui/button";
 import { FormError, FormNotice } from "@/components/ui/field";
+import { DEFAULT_NEXT } from "@/lib/safe-next";
 
 export const metadata = { title: "Sign in" };
 
@@ -16,8 +18,14 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   const { next, error } = await searchParams;
+  if (!next) {
+    const params = new URLSearchParams({ next: DEFAULT_NEXT });
+    if (error) params.set("error", error);
+    redirect(`/login?${params.toString()}`);
+  }
+
   const isMyMissionsEntry =
-    next?.split(/[?#]/, 1)[0] === "/academy/my-missions";
+    next.split(/[?#]/, 1)[0] === DEFAULT_NEXT;
 
   return (
     <>
