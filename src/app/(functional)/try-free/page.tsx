@@ -27,7 +27,7 @@ export default async function TryFreePage() {
       <main className="wla-container py-[var(--space-4xl)]">
         <Intro />
         <div className="mt-[var(--space-xl)] flex flex-wrap items-center gap-[var(--space-l)]">
-          <ButtonLink href="/signup" size="large">
+          <ButtonLink href="/signup?next=%2Faccount%2Fchildren" size="large">
             Create an account →
           </ButtonLink>
           <Link

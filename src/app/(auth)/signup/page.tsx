@@ -1,5 +1,7 @@
+import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { FormNotice } from "@/components/ui/field";
+import { DEFAULT_NEXT } from "@/lib/safe-next";
 
 export const metadata = { title: "Create an account" };
 
@@ -9,6 +11,9 @@ export default async function SignUpPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const { next } = await searchParams;
+  if (!next) {
+    redirect(`/login?next=${encodeURIComponent(DEFAULT_NEXT)}`);
+  }
 
   return (
     <>

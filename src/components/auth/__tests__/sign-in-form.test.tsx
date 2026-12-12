@@ -29,6 +29,6 @@ describe("SignInForm account creation link", () => {
 
     expect(
       screen.getByRole("link", { name: "Create one" }).getAttribute("href"),
-    ).toBe("/signup");
+    ).toBe("/signup?next=%2Faccount%2Fchildren");
   });
 });

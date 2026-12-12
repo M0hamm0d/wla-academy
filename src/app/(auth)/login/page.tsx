@@ -24,8 +24,9 @@ export default async function LoginPage({
     redirect(`/login?${params.toString()}`);
   }
 
-  const isMyMissionsEntry =
-    next.split(/[?#]/, 1)[0] === DEFAULT_NEXT;
+  const isPurchaseEntry = next.startsWith("/purchase/");
+  const isMyMissionsEntry = !isPurchaseEntry;
+  const signInNext = isPurchaseEntry ? next : DEFAULT_NEXT;
 
   return (
     <>
@@ -55,7 +56,7 @@ export default async function LoginPage({
 
       <div className="mt-[var(--space-l)] flex flex-col gap-[var(--space-l)]">
         {error && <FormError message={LINK_ERRORS[error]} />}
-        <SignInForm next={next} showCreateAccount={!isMyMissionsEntry} />
+        <SignInForm next={signInNext} showCreateAccount={isPurchaseEntry} />
       </div>
 
       {isMyMissionsEntry && (

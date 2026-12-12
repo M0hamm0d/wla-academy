@@ -71,7 +71,9 @@ export function SignInForm({
             No account yet?{" "}
             <Link
               href={
-                next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"
+                next
+                  ? `/signup?next=${encodeURIComponent(next)}`
+                  : "/signup?next=%2Faccount%2Fchildren"
               }
               className="text-[var(--color-text)] underline decoration-[var(--color-border-strong)] underline-offset-4"
             >

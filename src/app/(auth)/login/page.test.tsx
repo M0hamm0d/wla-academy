@@ -61,8 +61,25 @@ describe("My Missions sign-in options", () => {
       screen
         .getByRole("link", { name: "Explore Missions" })
         .getAttribute("href"),
-    ).toBe("/missions");
+    ).toBe("https://wla-xi.vercel.app/missions");
     expect(screen.queryByRole("link", { name: "Create one" })).toBeNull();
+  });
+
+  it("uses My Missions options for every non-purchase destination", async () => {
+    await renderLoginPage("/account/children");
+
+    expect(
+      screen.getByRole("link", { name: "Enter Child Access Code" }),
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Explore Missions" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Create one" })).toBeNull();
+    expect(
+      screen
+        .getByRole("textbox", { name: "Email" })
+        .closest("form")
+        ?.querySelector('input[name="next"]')
+        ?.getAttribute("value"),
+    ).toBe("/academy/my-missions");
   });
 
   it("keeps the purchase sign-in flow unchanged", async () => {
