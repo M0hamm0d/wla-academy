@@ -23,15 +23,10 @@ export default async function LoginPage({
     if (error) params.set("error", error);
     redirect(`/login?${params.toString()}`);
   }
-
-<<<<<<< HEAD
+  
   const isPurchaseEntry = next.startsWith("/purchase/");
   const isMyMissionsEntry = !isPurchaseEntry;
   const signInNext = isPurchaseEntry ? next : DEFAULT_NEXT;
-=======
-  const isMyMissionsEntry =
-    next.split(/[?#]/, 1)[0] === DEFAULT_NEXT;
->>>>>>> 43436ad8406dada7b2f194009b5ef38272649b62
 
   return (
     <>
